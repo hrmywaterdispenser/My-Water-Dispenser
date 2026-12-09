@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My Water Dispenser &amp; Co. | Water dispensers, installation and service</title>
+<meta name="description" content="My Water Dispenser &amp; Co. supplies, installs and services water dispensers for homes, offices, hotels, campuses and factories.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=Manrope:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="site.css">
+</head>
+<body data-anim="on">
+<header class="nav">
+  <a class="logo" href="#top"><i></i>My Water Dispenser &amp; Co.</a>
+  <nav aria-label="Main">
+    <a href="#products" data-i="nav_products">Products</a>
+    <a href="#projects" data-i="nav_projects">Projects</a>
+    <a href="#trust" data-i="nav_trust">Certifications</a>
+    <a href="#contact" data-i="nav_contact">Contact</a>
+  </nav>
+  <button class="lang" id="lang" aria-label="Switch language">বাংলা</button>
+</header>
+<main id="top">
+<section class="hero" id="hero">
+  <div class="hero-copy">
+    <p class="eyebrow" data-i="eyebrow">Water dispensers · Installation · Service</p>
+    <h1 id="h1" data-i="h1">Clean water, installed and looked after.</h1>
+    <p class="lead" data-i="lead">We supply and service water dispensers for homes, offices, hotels, campuses and factories.</p>
+    <div class="actions"><a class="btn" href="#contact" data-i="cta">Book a consultation</a><a class="link" href="#products" data-i="cta2">See products</a></div>
+  </div>
+  <div class="hero-art" id="heroArt" aria-hidden="true">
+    <svg viewBox="0 0 200 280"><rect x="45" y="10" width="110" height="120" rx="22" fill="#fff" stroke="#0b6fa4" stroke-width="2"/><rect x="58" y="24" width="84" height="66" rx="12" fill="#dff0f8"/><rect x="45" y="130" width="110" height="140" rx="12" fill="#f1f5f7" stroke="#d6e0e5"/><rect x="92" y="118" width="16" height="22" rx="4" fill="#0b6fa4"/><path class="drop" d="M100 144c-6 10-8 14-8 18a8 8 0 0016 0c0-4-2-8-8-18z" fill="#0b6fa4"/><g transform="translate(70 190)"><path d="M0 0h60l-8 66H8z" fill="#fff" stroke="#9bb3bf" stroke-width="2"/><clipPath id="c"><path d="M2 3h56l-7 61H9z"/></clipPath><g clip-path="url(#c)"><rect class="fill" width="60" height="66" fill="#8ec9e6"/></g></g></svg>
+  </div>
+</section>
+<div class="sections" id="secs">
+<section id="about" data-a="rise">
+  <div class="stats" id="stats"></div>
+  <div class="split"><h2 data-r data-i="about_h">One team for supply, installation and servicing.</h2><p data-r data-i="about_p">Every unit we install is checked, filtered and registered for scheduled servicing, so your water stays clean long after the first day.</p></div>
+</section>
+<section id="products" data-a="rise"><div class="head"><p class="eyebrow" data-r data-i="nav_products">Products</p><h2 data-r data-i="products_h">Dispensers for every space.</h2></div><div class="grid" id="productGrid"></div></section>
+<section id="projects" data-a="rise"><div class="head"><p class="eyebrow" data-r data-i="nav_projects">Projects</p><h2 data-r data-i="projects_h">Recent installations.</h2></div><div class="rows" id="projectList"></div></section>
+<section id="trust" data-a="rise"><div class="head"><p class="eyebrow" data-r data-i="nav_trust">Certifications</p><h2 data-r data-i="trust_h">Certified and recognised.</h2></div><div class="grid" id="trustGrid"></div></section>
+<section id="contact" data-a="rise"><div class="split"><div><p class="eyebrow" data-r data-i="nav_contact">Contact</p><h2 data-r data-i="contact_h">Book a consultation.</h2><p data-r class="lead" data-i="contact_p">Tell us about your space. We reply within one working day.</p></div>
+<form id="form" data-r novalidate><label><span data-i="f_name">Name</span><input name="name" required maxlength="120" autocomplete="name"></label>
+<label><span data-i="f_contact">Phone or email</span><input name="contact" required maxlength="160" autocomplete="email"></label>
+<label><span data-i="f_type">I am interested in</span><select name="interest"><option>Home dispenser</option><option>Office dispenser</option><option>Industrial system</option><option>Service or filter change</option></select></label>
+<label><span data-i="f_msg">Message</span><textarea name="message" rows="4" maxlength="2000"></textarea></label>
+<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+<button class="btn" type="submit" data-i="f_send">Send request</button><p class="note" id="formNote" role="status"></p></form></div></section>
+</div>
+</main>
+<footer><div><b>My Water Dispenser &amp; Co.</b><p>Dhaka, Bangladesh</p></div><p>© 2026 My Water Dispenser &amp; Co. All rights reserved.</p></footer>
+<script type="module" src="site.js"></script>
+</body>
+</html>
