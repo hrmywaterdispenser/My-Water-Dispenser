@@ -1,0 +1,37 @@
+import { db, $, $$, esc, T, addI18N, boot, basket, submitEnquiry } from './common.js';
+const TYPES = { quote: ['Request a Quote', 'quote', 'Tell us which product you need and we will prepare a quotation.'], bulk: ['Bulk Order', 'bulk', 'Large-volume purchases for organisations.'], custom: ['Custom Project', 'custom', 'Special water treatment or installation requirements.'], dealer: ['Become a Dealer', 'dealer', 'Apply to become a local dealer.'], distributor: ['Become a Distributor', 'distributor', 'Apply for regional distribution.'], export: ['Export Enquiry', 'export', 'Enquiries from international buyers.'], consultation: ['Book a Consultation', 'consultation', 'Request a meeting. We will confirm availability before the booking is final.'], aftersales: ['After-Sales Support', 'aftersales', 'Support for an existing customer.'], catalogue: ['Request a Catalogue', 'catalogue', 'Ask for our product catalogue.'], track: ['Track an enquiry', null, 'Enter the reference number you received and the email or phone you used.'] };
+const ETYPES = { quote: 'Individual purchase', bulk: 'Corporate/bulk purchase', dealer: 'Dealer partnership', distributor: 'Distributor partnership', export: 'Export enquiry', custom: 'Custom project' };
+const ALLET = ['Individual purchase', 'Corporate/bulk purchase', 'Dealer partnership', 'Distributor partnership', 'Export enquiry', 'Custom project', 'Other'];
+const STATUS = { new: 'Received', under_review: 'Under review', contacted: 'Contacted', quotation_prepared: 'Quotation prepared', negotiation: 'In discussion', converted: 'Completed', lost: 'Closed' };
+const P = new URLSearchParams(location.search); const t = TYPES[P.get('t')] ? P.get('t') : 'quote', cfg = TYPES[t];
+document.title = cfg[0] + ' | My Water Dispenser & Co.'; $('#title').textContent = cfg[0]; $('#crumbt').textContent = cfg[0]; $('#intro').textContent = cfg[2];
+$('#seg').innerHTML = Object.entries(TYPES).map(([k, v]) => `<a class="chip" style="text-decoration:none" href="/business?t=${k}" aria-pressed="${k === t}">${esc(v[0])}</a>`).join('');
+const opt = (a, sel) => a.map(x => `<option ${x === sel ? 'selected' : ''}>${esc(x)}</option>`).join('');
+function items() { const b = basket.get(); $('#bi').innerHTML = b.length ? b.map(i => `<div><span>${esc(i.name)} ${i.model ? '· ' + esc(i.model) : ''}</span><button type="button" class="btn ghost sm" data-rm="${esc(i.slug)}">Remove</button></div>`).join('') : ''; }
+if (t === 'track') {
+  $('#panel').innerHTML = `<form id="tf" class="card lead-form"><div class="form2"><label><span>Reference number</span><input name="ref" required placeholder="MW-0000-00000"></label><label><span>Email or phone used</span><input name="c" required></label></div><button class="btn">Check status</button><p class="note" role="status" id="tn"></p></form>`;
+  $('#tf').onsubmit = async e => { e.preventDefault(); const f = new FormData(e.target), { data, error } = await db.rpc('track_enquiry', { p_ref: f.get('ref'), p_contact: f.get('c') }); const r = (data || [])[0];
+    $('#tn').textContent = error ? 'Something went wrong. Please try again.' : r ? `Status: ${STATUS[r.status] || r.status}. Last update: ${new Date(r.updated_at).toLocaleDateString('en-GB')}.` : 'No enquiry found. Please check the reference and contact details.'; };
+} else {
+  $('#panel').innerHTML = `<form id="f" class="card lead-form" novalidate><div id="bi" class="bitems"></div><div class="form2">
+  <label><span>Full name *</span><input name="name" required maxlength="120" autocomplete="name"></label><label><span>Company name</span><input name="company" maxlength="160" autocomplete="organization"></label>
+  <label><span>Email *</span><input name="email" type="email" required maxlength="160" autocomplete="email"></label><label><span>Phone number *</span><input name="phone" required maxlength="40" autocomplete="tel"></label>
+  <label><span>Country *</span><input name="country" required maxlength="80" autocomplete="country-name" value="Bangladesh"></label><label><span>City *</span><input name="city" required maxlength="80" autocomplete="address-level2"></label>
+  <label><span>Product ${['quote', 'bulk'].includes(t) ? '*' : ''}</span><input name="product" maxlength="200" value="${esc(P.get('product') || '')}"></label><label><span>Model</span><input name="model" maxlength="120" value="${esc(P.get('model') || '')}"></label>
+  <label><span>Quantity *</span><input name="quantity" type="number" min="1" max="100000" required value="1"></label><label><span>Enquiry type *</span><select name="enquiry_type">${opt(ALLET, ETYPES[t] || 'Other')}</select></label>
+  ${t === 'consultation' ? `<label><span>Preferred date and time *</span><input name="when" type="datetime-local" required></label><label><span>Meeting preference *</span><select name="meet"><option>Online</option><option>Phone</option><option>In person</option></select></label>` : ''}
+  <label class="full"><span>Message</span><textarea name="message" rows="4" maxlength="1800"></textarea></label><label><span>Preferred contact method *</span><select name="contact_method"><option>Phone</option><option>Email</option><option>WhatsApp</option></select></label></div>
+  <label class="chk"><input type="checkbox" name="consent" required><span>I consent to My Water Dispenser &amp; Co. storing my details and contacting me about this request.</span></label><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="btn" type="submit">Submit</button><p class="note err" role="alert" id="fn"></p></form><div id="done" hidden></div>`;
+  items(); document.addEventListener('click', e => { const s = e.target.dataset.rm; if (s) { basket.remove(s); items(); } });
+  $('#f').onsubmit = async e => {
+    e.preventDefault(); const f = e.target, v = Object.fromEntries(new FormData(f)), n = $('#fn'); if (v.website) return; n.textContent = '';
+    if (!f.checkValidity()) { f.reportValidity(); return; } if (['quote', 'bulk'].includes(t) && !v.product.trim() && !basket.get().length) { n.textContent = 'Please enter a product or add products to your enquiry list.'; return; }
+    const b = $('button[type=submit]', f); b.disabled = true;
+    const msg = [t === 'consultation' ? `Meeting: ${v.meet}` : '', v.message].filter(Boolean).join('\n');
+    const { ref, error } = await submitEnquiry({ kind: cfg[1], name: v.name.trim(), company: v.company, email: v.email.trim(), phone: v.phone.trim(), country: v.country, city: v.city, product: v.product, model: v.model, quantity: v.quantity, enquiry_type: v.enquiry_type, contact_method: v.contact_method, message: msg, preferred_time: v.when ? new Date(v.when).toISOString() : null, consent: true, source: document.referrer ? 'referral' : 'direct', items: basket.get() });
+    if (error) { n.textContent = /Too many/.test(error.message) ? error.message : 'Something went wrong. Please try again.'; b.disabled = false; return; }
+    basket.set([]); f.hidden = true; const d = $('#done'); d.hidden = false;
+    d.innerHTML = `<div class="card lead-form"><h2>Request received</h2><p>Your reference number is</p><div class="ref">${esc(ref)}</div><p>Please keep it. You can check progress any time on the <a href="/business?t=track"><u>tracking page</u></a>. ${t === 'consultation' ? 'This is a request only. We will contact you to confirm availability.' : 'Our team will review your request and contact you.'}</p></div>`;
+  };
+}
+boot('business');

@@ -31,8 +31,15 @@ Moderators: invite them in Supabase Auth, then use **Team and permissions** in t
 Workers & Pages > Create > Import a repository (GitHub). Build command: none. Deploy command: `npx wrangler deploy`. `index.html` must be at the top level of the repo (not inside another folder).
 After the first deploy, add your site URL under Supabase > Authentication > URL Configuration.
 
+## Built so far
+Public: floating pill navigation with full-screen sitemap menu, home page, product catalogue (categories, search, filters, quick view, details, comparison of up to 4, enquiry list), quote and business forms with reference numbers and a tracking page, separate /leadership page, English and Bangla (Chinese and Arabic switch language and direction, but their text falls back to English until translated).
+Admin: design and typography controls (Poiret One, minimum 20px text), sections, products with SKU/specifications/gallery/brochure, certifications, reviews with approval, lead pipeline with notes, priority, follow-up and CSV export, leadership page editor, team roles and per-section permissions.
+Database: RLS on every table, MFA required for all admin writes, audit log, organisation tables for future portals.
+
 ## Not built yet
-Consultation booking calendar, a catalogue PDF manager, visitor analytics, a security-key or recovery-code flow, and edits to news or partner pages on the public site (the admin can manage that content; only products, projects, certifications and stats are shown publicly so far).
+Customer and dealer portals (tables only), page builder with draft/preview/publish, translation manager and Chinese/Arabic content, SEO manager (sitemap, schema, redirects), email and WhatsApp notifications, analytics dashboard, manufacturing, FAQ, global presence and downloads pages (shown as "soon" in the menu), recovery codes, backup procedures.
+
+Also in the Supabase dashboard: Authentication > Policies, turn on leaked password protection.
 
 ## Design references
 Section structure (info bar, services, product categories, three-step process, clients, reviews, news, footer) follows common patterns on water-treatment company sites such as srwatertechbd.com. No text, images or brand assets were copied. Motion ideas (staggered reveals, subtle hover lifts, count-up figures) are general techniques; MotionSites.ai templates are paid prompts and none were used.

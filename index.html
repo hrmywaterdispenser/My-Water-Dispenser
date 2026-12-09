@@ -1,62 +1,31 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<title>My Water Dispenser &amp; Co. | Water dispensers, installation and service</title>
-<meta name="description" content="My Water Dispenser &amp; Co. supplies, installs and services water dispensers for homes, offices, institutions and industry in Bangladesh.">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&family=Fraunces:opsz,wght@9..144,600&display=swap">
-<link rel="stylesheet" href="site.css">
-</head>
+<html lang="en"><head><title>My Water Dispenser &amp; Co. | Water dispensers, installation and service</title>
+<meta name="description" content="My Water Dispenser &amp; Co. supplies, installs and services water dispensers, coolers, heaters, purifiers and treatment systems. Established in 2006.">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poiret+One&family=Noto+Sans+Bengali:wght@400;600&family=Inter:wght@400;500&family=Manrope:wght@600;700&family=Fraunces:opsz,wght@9..144,600&display=swap"><link rel="stylesheet" href="site.css"></head>
 <body data-anim="on">
-<div class="top"><div class="wrap"><span id="tbL"></span><span id="tbR"></span></div></div>
-<header class="nav"><div class="wrap">
-  <a class="logo" href="#home"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.5c-3.6 5-6 8.1-6 11.2a6 6 0 0012 0c0-3.1-2.4-6.2-6-11.2z" fill="currentColor"/></svg><span>My Water Dispenser <em>&amp; Co.</em></span></a>
-  <nav aria-label="Main"><a href="#services" data-i="n_services">Services</a><a href="#categories" data-i="n_products">Products</a><a href="#process" data-i="n_process">Our process</a><a href="#projects" data-i="n_projects">Projects</a><a href="#contact" data-i="n_contact">Contact</a></nav>
-  <div class="navr"><button class="lang" id="lang" aria-label="Switch language">বাংলা</button><a class="btn sm" href="#contact" data-i="n_cta">Free consultation</a></div>
-</div></header>
 <main id="home">
 <section class="hero" id="hero"><div class="wrap hero-grid">
-  <div>
-    <p class="eyebrow" data-i="eyebrow">Water dispensers · Installation · Service</p>
-    <h1 id="h1" data-i="h1">Reliable drinking water solutions for every space.</h1>
-    <p class="lead" data-i="lead">We supply, install and maintain water dispensers for homes, offices, institutions and industry, backed by genuine parts and responsive after-sales service.</p>
-    <div class="actions"><a class="btn" href="#categories" data-i="cta1">View products</a><a class="btn ghost" href="#contact" data-i="cta2">Talk to our team</a></div>
-    <div class="facts" id="facts"></div>
-  </div>
-  <form class="card lead-form" id="f1" novalidate data-kind="booking"><h2 data-i="fc_t">Request a free consultation</h2><p data-i="fc_p">Tell us what you need. Our team will call you back within one working day.</p>
-    <label><span data-i="f_name">Name</span><input name="name" required maxlength="120" autocomplete="name"></label>
-    <label><span data-i="f_contact">Phone or email</span><input name="contact" required maxlength="160" autocomplete="tel"></label>
-    <label><span data-i="f_type">I am interested in</span><select name="interest"><option value="Home">Home use</option><option value="Office">Office or commercial</option><option value="Industrial">Industrial</option><option value="Service">Service or filter change</option></select></label>
-    <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-    <button class="btn block" type="submit" data-i="f_send">Request call back</button><p class="note" role="status"></p></form>
-</div><div class="wrap"><div class="heroimg" id="heroImg" hidden></div></div></section>
-<div class="strip"><div class="wrap"><div><b data-i="t1">Supply</b><span data-i="t1p">Genuine units from trusted makers</span></div><div><b data-i="t2">Installation</b><span data-i="t2p">Fitted neatly by trained technicians</span></div><div><b data-i="t3">Servicing</b><span data-i="t3p">Scheduled maintenance and repairs</span></div><div><b data-i="t4">Spare parts</b><span data-i="t4p">Filters, membranes and accessories</span></div></div></div>
+  <div><p class="eyebrow" data-i="eyebrow">Water dispensers · Installation · Service</p><h1 data-i="h1">Reliable drinking water solutions for every space.</h1><p class="lead" data-i="lead">We supply, install and maintain water dispensers for homes, offices, institutions and industry.</p>
+  <div class="actions"><a class="btn" href="/products" data-i="cta1">View products</a><a class="btn ghost" href="/business?t=quote" data-i="quote">Request a Quote</a></div></div>
+  <form class="card lead-form" id="f1" novalidate data-kind="consultation"><h2 data-i="fc_t">Request a free consultation</h2><p data-i="fc_p">Tell us what you need. Our team will call you back within one working day.</p>
+  <label><span data-i="f_name">Name</span><input name="name" required maxlength="120" autocomplete="name"></label><label><span data-i="f_contact">Phone</span><input name="phone" required maxlength="40" autocomplete="tel"></label>
+  <label class="chk"><input type="checkbox" name="consent" required><span data-i="f_consent">I agree that My Water Dispenser &amp; Co. may contact me about this request.</span></label>
+  <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="btn block" type="submit" data-i="f_send">Request call back</button><p class="note" role="status"></p></form>
+</div><div class="wrap"><div id="heroImg" hidden style="margin-top:56px;border-radius:8px;overflow:hidden"></div></div></section>
+<div class="strip"><div class="wrap"><div><b data-i="t1">Supply</b><span data-i="t1p">Genuine units</span></div><div><b data-i="t2">Installation</b><span data-i="t2p">Trained technicians</span></div><div><b data-i="t3">Servicing</b><span data-i="t3p">Scheduled maintenance</span></div><div><b data-i="t4">Spare parts</b><span data-i="t4p">Filters and accessories</span></div></div></div>
 <div class="sections" id="secs">
-<section id="services" data-a="rise"><div class="wrap"><div class="head"><p class="eyebrow" data-r data-i="n_services">Services</p><h2 data-r data-i="svc_h">Solutions for homes, business and industry.</h2></div>
-<div class="grid3"><article class="card pad" data-r><span class="num">01</span><h3 data-i="s_home">Home solutions</h3><p data-i="s_homep">Compact and countertop dispensers with filtration for families.</p></article>
-<article class="card pad" data-r><span class="num">02</span><h3 data-i="s_com">Commercial solutions</h3><p data-i="s_comp">High-capacity units for offices, shops, schools and restaurants.</p></article>
-<article class="card pad" data-r><span class="num">03</span><h3 data-i="s_ind">Industrial solutions</h3><p data-i="s_indp">Plumbed-in systems for factories, hospitals and large facilities.</p></article></div></div></section>
-<section id="categories" class="alt" data-a="rise"><div class="wrap"><div class="head"><p class="eyebrow" data-r data-i="n_products">Products</p><h2 data-r data-i="cat_h">Product categories.</h2></div><div class="grid" id="catGrid"></div></div></section>
-<section id="products" data-a="rise"><div class="wrap"><div class="head"><p class="eyebrow" data-r data-i="n_products">Products</p><h2 data-r data-i="prod_h">Featured dispensers.</h2></div><div class="grid" id="productGrid"></div></div></section>
-<section id="process" class="alt" data-a="rise"><div class="wrap"><div class="head"><p class="eyebrow" data-r data-i="n_process">Our process</p><h2 data-r data-i="proc_h">A simple three-step process.</h2></div>
-<div class="grid3"><div class="step" data-r><span class="num">01</span><h3 data-i="p1">Assess</h3><p data-i="p1p">We understand your space, water source and daily usage.</p></div><div class="step" data-r><span class="num">02</span><h3 data-i="p2">Install</h3><p data-i="p2p">We fit the right system and test it before handover.</p></div><div class="step" data-r><span class="num">03</span><h3 data-i="p3">Support</h3><p data-i="p3p">We keep it running with scheduled servicing and genuine parts.</p></div></div></div></section>
-<section id="projects" data-a="rise"><div class="wrap"><div class="head"><p class="eyebrow" data-r data-i="n_projects">Projects</p><h2 data-r data-i="proj_h">Selected projects.</h2></div><div class="rows" id="projectList"></div></div></section>
-<section id="trust" class="alt" data-a="rise"><div class="wrap"><div class="head"><p class="eyebrow" data-r data-i="n_trust">Certifications</p><h2 data-r data-i="trust_h">Certifications and recognition.</h2></div><div class="grid" id="trustGrid"></div></div></section>
-<section id="reviews" data-a="rise"><div class="wrap"><div class="head"><p class="eyebrow" data-r data-i="n_reviews">Reviews</p><h2 data-r data-i="rev_h">What our clients say.</h2></div><div class="grid3" id="revGrid"></div></div></section>
-<section id="news" class="alt" data-a="rise"><div class="wrap"><div class="head"><p class="eyebrow" data-r data-i="n_news">News</p><h2 data-r data-i="news_h">News and guides.</h2></div><div class="grid3" id="newsGrid"></div></div></section>
-<section id="contact" data-a="rise"><div class="wrap split"><div><p class="eyebrow" data-r data-i="n_contact">Contact</p><h2 data-r data-i="contact_h">Let us help you choose.</h2><p class="lead" data-r data-i="contact_p">Send us your requirements and we will reply within one working day.</p><dl class="cinfo" id="cinfo" data-r></dl></div>
-<form class="card lead-form pad" id="f2" novalidate data-kind="enquiry" data-r><label><span data-i="f_name">Name</span><input name="name" required maxlength="120" autocomplete="name"></label><label><span data-i="f_contact">Phone or email</span><input name="contact" required maxlength="160"></label>
-<label><span data-i="f_type">I am interested in</span><select name="interest"><option value="Home">Home use</option><option value="Office">Office or commercial</option><option value="Industrial">Industrial</option><option value="Service">Service or filter change</option></select></label>
-<label><span data-i="f_msg">Message</span><textarea name="message" rows="4" maxlength="2000"></textarea></label><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="btn block" type="submit" data-i="f_send2">Send enquiry</button><p class="note" role="status"></p></form></div></section>
-</div>
-</main>
-<footer><div class="wrap fgrid"><div><div class="logo flogo"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 2.5c-3.6 5-6 8.1-6 11.2a6 6 0 0012 0c0-3.1-2.4-6.2-6-11.2z" fill="currentColor"/></svg><span>My Water Dispenser <em>&amp; Co.</em></span></div><p data-i="foot_p">Water dispensers, installation and servicing for homes, businesses and industry.</p></div>
-<div><h4 data-i="f_links">Quick links</h4><a href="#services" data-i="n_services">Services</a><a href="#categories" data-i="n_products">Products</a><a href="#process" data-i="n_process">Our process</a><a href="#contact" data-i="n_contact">Contact</a></div>
-<div><h4 data-i="f_sol">Solutions</h4><a href="#services" data-i="s_home">Home solutions</a><a href="#services" data-i="s_com">Commercial solutions</a><a href="#services" data-i="s_ind">Industrial solutions</a></div>
-<div><h4 data-i="f_get">Get in touch</h4><div id="fcontact"></div></div></div>
-<div class="wrap fbar"><span>© 2026 My Water Dispenser &amp; Co. All rights reserved.</span></div></footer>
-<script type="module" src="site.js"></script>
-</body>
-</html>
+<section id="about" data-a="rise"><div class="wrap split"><div><p class="eyebrow" data-r data-i="about">About</p><h2 data-r data-i="about_h">Established in 2006.</h2></div><div data-r><p class="lead" style="margin-top:0" data-i="about_p">My Water Dispenser &amp; Co. is a water solutions company focused on dependable products, careful installation and long-term service support.</p><a class="btn ghost" href="/leadership" data-i="about_btn">About My Water</a></div></div><div class="wrap"><div class="figs" id="figs"></div></div></section>
+<section id="services" class="alt" data-a="rise"><div class="wrap"><div class="head"><p class="eyebrow" data-r data-i="g_solutions">Solutions</p><h2 data-r data-i="svc_h">Solutions for every kind of space.</h2></div>
+<div class="grid3"><article class="card pad" data-r><span class="num">01</span><h3 data-i="residential">Residential</h3><p data-i="s_homep">Dispensers and purifiers for families.</p></article><article class="card pad" data-r><span class="num">02</span><h3 data-i="commercial">Commercial</h3><p data-i="s_comp">Units for offices, shops, schools and restaurants.</p></article><article class="card pad" data-r><span class="num">03</span><h3 data-i="industrial">Industrial</h3><p data-i="s_indp">Treatment and cooling systems for large facilities.</p></article></div></div></section>
+<section id="categories" data-a="rise"><div class="wrap"><div class="head"><p class="eyebrow" data-r data-i="products">Products</p><h2 data-r data-i="cat_h">Product categories.</h2></div><div class="grid" id="catGrid"></div></div></section>
+<section id="products" class="alt" data-a="rise"><div class="wrap"><div class="head"><p class="eyebrow" data-r data-i="products">Products</p><h2 data-r data-i="prod_h">Featured products.</h2></div><div class="grid" id="productGrid"></div><p style="margin-top:36px"><a class="btn ghost" href="/products" data-i="all_prod">View all products</a></p></div></section>
+<section id="process" data-a="rise"><div class="wrap"><div class="head"><p class="eyebrow" data-r data-i="proc">Our process</p><h2 data-r data-i="proc_h">A simple three-step process.</h2></div><div class="grid3"><div class="step" data-r><span class="num">01</span><h3 data-i="p1">Assess</h3><p data-i="p1p">We understand your space, water source and usage.</p></div><div class="step" data-r><span class="num">02</span><h3 data-i="p2">Install</h3><p data-i="p2p">We fit the right system and test it before handover.</p></div><div class="step" data-r><span class="num">03</span><h3 data-i="p3">Support</h3><p data-i="p3p">We keep it running with servicing and genuine parts.</p></div></div></div></section>
+<section id="projects" class="alt" data-a="rise"><div class="wrap"><div class="head"><p class="eyebrow" data-r data-i="proj">Projects</p><h2 data-r data-i="proj_h">Selected projects.</h2></div><div class="rows" id="projectList"></div></div></section>
+<section id="trust" data-a="rise"><div class="wrap"><div class="head"><p class="eyebrow" data-r data-i="quality">Quality</p><h2 data-r data-i="trust_h">Certifications and recognition.</h2></div><div class="grid" id="trustGrid"></div></div></section>
+<section id="reviews" class="alt" data-a="rise"><div class="wrap"><div class="head"><p class="eyebrow" data-r data-i="rev">Reviews</p><h2 data-r data-i="rev_h">Trusted by our customers.</h2></div><div class="grid3" id="revGrid"></div></div></section>
+<section id="news" data-a="rise"><div class="wrap"><div class="head"><p class="eyebrow" data-r data-i="news">News</p><h2 data-r data-i="news_h">Latest from My Water.</h2></div><div class="grid3" id="newsGrid"></div></div></section>
+<section id="contact" class="alt" data-a="rise"><div class="wrap split"><div><p class="eyebrow" data-r data-i="contact">Contact</p><h2 data-r data-i="contact_h">Let us build a better water experience.</h2><p class="lead" data-r data-i="contact_p">Send us your requirements and we will reply within one working day.</p><dl class="cinfo" id="cinfo" data-r></dl></div>
+<form class="card lead-form" id="f2" novalidate data-kind="enquiry" data-r><label><span data-i="f_name">Name</span><input name="name" required maxlength="120" autocomplete="name"></label><label><span data-i="f_contact">Phone</span><input name="phone" required maxlength="40" autocomplete="tel"></label><label><span>Email</span><input name="email" type="email" maxlength="160" autocomplete="email"></label>
+<label><span data-i="f_msg">Message</span><textarea name="message" rows="4" maxlength="2000"></textarea></label><label class="chk"><input type="checkbox" name="consent" required><span data-i="f_consent">I agree that My Water Dispenser &amp; Co. may contact me about this request.</span></label><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="btn block" type="submit" data-i="f_send2">Send enquiry</button><p class="note" role="status"></p></form></div></section>
+</div></main>
+<script type="module" src="site.js"></script></body></html>
