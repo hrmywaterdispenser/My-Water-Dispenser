@@ -35,4 +35,4 @@ After the first deploy, add your site URL under Supabase > Authentication > URL 
 Consultation booking calendar, a catalogue PDF manager, visitor analytics, a security-key or recovery-code flow, and edits to news or partner pages on the public site (the admin can manage that content; only products, projects, certifications and stats are shown publicly so far).
 
 ## Design references
-Inspired by general patterns seen on MotionSites.ai (editorial serif headings, word-by-word hero reveal, scroll reveals, hover image zoom, generous whitespace). No MotionSites template code or assets are used. MotionSites sells templates as paid prompts; check its Terms before reusing any.
+Section structure (info bar, services, product categories, three-step process, clients, reviews, news, footer) follows common patterns on water-treatment company sites such as srwatertechbd.com. No text, images or brand assets were copied. Motion ideas (staggered reveals, subtle hover lifts, count-up figures) are general techniques; MotionSites.ai templates are paid prompts and none were used.

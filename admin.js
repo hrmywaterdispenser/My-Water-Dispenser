@@ -59,22 +59,24 @@ async function dash(user) {
 /* ---------- design and animation ---------- */
 async function design(m) {
   const { data } = await db.from('site_settings').select('*'); const S = Object.fromEntries((data || []).map(r => [r.key, r.value]));
-  const D = { animations: true, duration: .8, easing: 'smooth', accent: '#0b6fa4', headingFont: 'Fraunces', stagger: .1, heroImage: '', ...(S.design || {}) };
-  let secs = S.sections || ['about', 'products', 'projects', 'trust', 'contact'].map(id => ({ id, visible: true, anim: 'rise' })), stats = S.stats || [];
+  const D = { animations: true, duration: .8, easing: 'smooth', accent: '#0a5c8f', headingFont: 'Inter', stagger: .08, heroImage: '', ...(S.design || {}) };
+  let secs = S.sections || ['services', 'categories', 'products', 'process', 'projects', 'trust', 'reviews', 'news', 'contact'].map(id => ({ id, visible: true, anim: 'rise' })), stats = S.stats || [], contactInfo = S.contact || {};
   m.innerHTML = `<h2>Design and animation</h2><p class="msg" id="msg"></p><div class="design"><div>
   <label class="chk"><input type="checkbox" id="an" ${D.animations ? 'checked' : ''}> Animations on</label>
   <label>Duration (seconds)<input id="du" type="number" min=".2" max="2" step=".1" value="${D.duration}"></label>
   <label>Stagger between items (seconds)<input id="st" type="number" min="0" max=".4" step=".02" value="${D.stagger}"></label>
   <label>Easing<select id="ea">${['smooth', 'spring', 'linear'].map(x => `<option ${D.easing === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
   <label>Accent colour<input id="ac" type="color" value="${D.accent}"></label>
-  <label>Heading font<select id="hf">${['Fraunces', 'Inter', 'Manrope'].map(x => `<option ${D.headingFont === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
-  <label>Hero image (replaces the illustration)<input id="hi" type="file" accept="image/*"></label>
+  <label>Heading font<select id="hf">${['Inter', 'Manrope', 'Fraunces'].map(x => `<option ${D.headingFont === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
+  <label>Hero banner image (optional)<input id="hi" type="file" accept="image/*"></label>
   <h3>Sections</h3><div id="sl"></div>
-  <h3>Statistics (JSON)</h3><textarea id="stx" rows="5">${esc(JSON.stringify(stats, null, 1))}</textarea>
+  <h3>Contact details</h3><label>Phone<input id="cp" value="${esc(contactInfo.phone)}"></label><label>Email<input id="ce" value="${esc(contactInfo.email)}"></label><label>Address<input id="ca" value="${esc(contactInfo.address)}"></label><label>Working hours<input id="ch" value="${esc(contactInfo.hours)}"></label><h3>Key figures (JSON, optional)</h3><textarea id="stx" rows="5">${esc(JSON.stringify(stats, null, 1))}</textarea>
   <div class="bar"><button class="b" id="pub">Publish changes</button><button class="b s" id="rp">Replay animations</button></div></div>
   <div class="prev"><div class="bar"><button class="b s" data-w="100%">Desktop</button><button class="b s" data-w="820px">Tablet</button><button class="b s" data-w="390px">Mobile</button></div><iframe id="fr" src="./index.html" title="Preview"></iframe></div></div>`;
   const fr = $('#fr'), send = (type, value) => fr.contentWindow?.postMessage({ type, value }, location.origin);
-  fr.onload = () => { send('design', D); send('sections', secs); };
+  const cinfo = () => ({ phone: $('#cp').value.trim(), email: $('#ce').value.trim(), address: $('#ca').value.trim(), hours: $('#ch').value.trim() });
+  fr.onload = () => { send('design', D); send('sections', secs); send('contact', cinfo()); };
+  ['cp', 'ce', 'ca', 'ch'].forEach(i => $('#' + i).oninput = () => send('contact', cinfo()));
   const sync = () => { D.animations = $('#an').checked; D.duration = +$('#du').value; D.stagger = +$('#st').value; D.easing = $('#ea').value; D.accent = $('#ac').value; D.headingFont = $('#hf').value; send('design', D); };
   ['an', 'du', 'st', 'ea', 'ac', 'hf'].forEach(i => $('#' + i).oninput = sync);
   $$('[data-w]').forEach(b => b.onclick = () => fr.style.width = b.dataset.w);
@@ -87,7 +89,7 @@ async function design(m) {
   const mv = (i, k) => { const j = i + k; if (j < 0 || j >= secs.length) return; [secs[i], secs[j]] = [secs[j], secs[i]]; list(); send('sections', secs); }; list();
   $('#pub').onclick = async () => {
     try { stats = JSON.parse($('#stx').value); } catch { say('Statistics JSON is not valid.', 1); return; }
-    const { error } = await db.from('site_settings').upsert([{ key: 'design', value: D }, { key: 'sections', value: secs }, { key: 'stats', value: stats }].map(r => ({ ...r, updated_at: new Date().toISOString() })));
+    const { error } = await db.from('site_settings').upsert([{ key: 'design', value: D }, { key: 'sections', value: secs }, { key: 'stats', value: stats }, { key: 'contact', value: cinfo() }].map(r => ({ ...r, updated_at: new Date().toISOString() })));
     say(error ? error.message : 'Published. The live site now uses these settings.', !!error);
   };
 }
