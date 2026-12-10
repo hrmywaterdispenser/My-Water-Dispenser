@@ -31,15 +31,20 @@ Moderators: invite them in Supabase Auth, then use **Team and permissions** in t
 Workers & Pages > Create > Import a repository (GitHub). Build command: none. Deploy command: `npx wrangler deploy`. `index.html` must be at the top level of the repo (not inside another folder).
 After the first deploy, add your site URL under Supabase > Authentication > URL Configuration.
 
-## Built so far
-Public: floating pill navigation with full-screen sitemap menu, home page, product catalogue (categories, search, filters, quick view, details, comparison of up to 4, enquiry list), quote and business forms with reference numbers and a tracking page, separate /leadership page, English and Bangla (Chinese and Arabic switch language and direction, but their text falls back to English until translated).
-Admin: design and typography controls (Poiret One, minimum 20px text), sections, products with SKU/specifications/gallery/brochure, certifications, reviews with approval, lead pipeline with notes, priority, follow-up and CSV export, leadership page editor, team roles and per-section permissions.
-Database: RLS on every table, MFA required for all admin writes, audit log, organisation tables for future portals.
+## What is included
+Public site: cinematic hero (animated water, or your own image/video), scroll-driven text and image reveals, product catalogue with search, filters, comparison and enquiry list, product finder, blog, CMS pages (manufacturing, FAQ, global presence, downloads and any new page), quote and business forms with reference numbers and tracking, customer and partner portal (/portal), separate /leadership page, English, Bangla, Chinese and Arabic (RTL).
+Admin: dashboard (live counts), brand (name, logo, favicon), hero media, 20 fonts, colours, text size (minimum 20px), every public text editable, sections order/visibility/position, draft and publish, page builder with blocks, media library with delete and replace, products, certifications, reviews with approval, blog with scheduling, leads pipeline with CSV export, dealer and distributor approvals, partner documents, team roles and per-section permissions, activity log.
+Images are resized to 1920 px and saved as WebP on upload.
+
+## Needs you
+- Real content: products, specifications, photos, certificates, FAQ, manufacturing text. Nothing was invented.
+- Chinese and Arabic UI texts are machine-written drafts. Review them in Admin > Site text.
+- sitemap.xml contains YOUR-DOMAIN. Replace it with your real domain.
+- Email notifications need an email provider account and key (for example Resend). Not set up.
+- Supabase dashboard: turn on leaked password protection; set the site URL under Authentication > URL Configuration.
 
 ## Not built yet
-Customer and dealer portals (tables only), page builder with draft/preview/publish, translation manager and Chinese/Arabic content, SEO manager (sitemap, schema, redirects), email and WhatsApp notifications, analytics dashboard, manufacturing, FAQ, global presence and downloads pages (shown as "soon" in the menu), recovery codes, backup procedures.
-
-Also in the Supabase dashboard: Authentication > Policies, turn on leaked password protection.
+Email and WhatsApp automation, online payments, visitor analytics beyond an optional Google Analytics ID, Smart Product Finder rules beyond the six categories, backup automation.
 
 ## Design references
 Section structure (info bar, services, product categories, three-step process, clients, reviews, news, footer) follows common patterns on water-treatment company sites such as srwatertechbd.com. No text, images or brand assets were copied. Motion ideas (staggered reveals, subtle hover lifts, count-up figures) are general techniques; MotionSites.ai templates are paid prompts and none were used.

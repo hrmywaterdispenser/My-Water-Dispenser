@@ -1,13 +1,14 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
 const db = createClient(SUPABASE_URL, SUPABASE_KEY);
+import * as X from './admin-extra.js';
 const app = document.getElementById('app');
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const say = (m, bad) => { const e = $('#msg'); if (e) { e.textContent = m; e.className = 'msg' + (bad ? ' err' : ''); } };
-const CONTENT = [['products', 'products', 'Products'], ['categories', 'products', 'Categories'], ['projects', 'projects', 'Projects and case studies'], ['awards', 'awards', 'Awards, certifications, licences'], ['partners', 'partners', 'Clients and partners'], ['testimonials', 'testimonials', 'Reviews and testimonials'], ['news', 'news', 'News and announcements']];
+const CONTENT = [['products', 'products', 'Products'], ['categories', 'products', 'Categories'], ['projects', 'projects', 'Projects and case studies'], ['awards', 'awards', 'Awards, certifications, licences'], ['partners', 'partners', 'Clients and partners'], ['testimonials', 'testimonials', 'Reviews and testimonials'], ['news', 'news', 'Blog and news']];
 const FONTS = ['Poiret One', 'Inter', 'Manrope', 'Fraunces'];
-const SECTIONS = ['products', 'projects', 'awards', 'partners', 'testimonials', 'news', 'enquiries', 'leadership', 'dealers', 'settings', 'media'];
+const SECTIONS = ['pages', 'products', 'projects', 'awards', 'partners', 'testimonials', 'news', 'enquiries', 'leadership', 'dealers', 'settings', 'media'];
 const PRESETS = { administrator: { all: 'd' }, editor: { products: 'e', projects: 'e', awards: 'e', partners: 'e', testimonials: 'e', news: 'e', media: 'e', leadership: 'e' }, sales: { enquiries: 'e', dealers: 'e' }, support: { enquiries: 'e' }, moderator: {}, owner: {} };
 
 /* ---------- auth + MFA ---------- */
@@ -38,7 +39,8 @@ async function mfaView(a) {
 }
 
 /* ---------- dashboard ---------- */
-let me, perms = {}, tab = 'design';
+let me, perms = {}, tab = 'dashboard';
+X.init({ db, say: (m, b) => say(m, b), can: s => perms[s] || { e: false, d: false } });
 async function dash(user) {
   const { data: s } = await db.from('staff').select('*').eq('user_id', user.id).maybeSingle();
   const ok = s && s.active && (!s.expires_at || new Date(s.expires_at) > new Date());
@@ -47,66 +49,23 @@ async function dash(user) {
   if (s.role === 'owner') SECTIONS.forEach(x => perms[x] = { e: true, d: true });
   else { const { data } = await db.from('staff_permissions').select('*').eq('user_id', user.id); (data || []).forEach(p => perms[p.section] = { e: p.can_edit || p.can_delete, d: p.can_delete }); }
   const tabs = [];
-  if (perms.settings) tabs.push(['design', 'Design and animation']);
+  tabs.push(['dashboard', 'Dashboard']);
+  if (perms.settings) tabs.push(['design', 'Brand and design'], ['texts', 'Site text']);
+  if (perms.pages) tabs.push(['pages', 'Pages']);
   CONTENT.filter(c => perms[c[1]]).forEach(c => tabs.push(['c:' + c[0], c[2]]));
   if (perms.enquiries) tabs.push(['enquiries', 'Leads and enquiries']);
   if (perms.leadership) tabs.push(['leadership', 'Owner / Leadership page']);
+  if (perms.media) tabs.push(['media', 'Media library']);
+  if (perms.dealers) tabs.push(['dealers', 'Dealers and distributors']);
   if (me.role === 'owner') tabs.push(['team', 'Team and permissions'], ['log', 'Activity']);
   if (!tabs.find(t => t[0] === tab)) tab = tabs[0]?.[0];
   app.innerHTML = `<div class="layout"><aside><b>My Water Dispenser &amp; Co.</b>${tabs.map(t => `<button data-t="${esc(t[0])}" aria-current="${t[0] === tab}">${esc(t[1])}</button>`).join('')}<hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><button id="out">Sign out</button></aside><main id="main"></main></div>`;
   $$('aside [data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; dash(user); });
   $('#out').onclick = async () => { await db.auth.signOut(); boot(); };
-  const m = $('#main'); if (tab === 'design') design(m); else if (tab?.startsWith('c:')) content(m, tab.slice(2)); else if (tab === 'enquiries') enquiries(m); else if (tab === 'leadership') leadership(m); else if (tab === 'team') team(m); else if (tab === 'log') log(m);
+  const m = $('#main'); if (tab === 'dashboard') X.dashboard(m); else if (tab === 'design') X.designTab(m); else if (tab === 'texts') X.textsTab(m); else if (tab === 'pages') X.pagesTab(m); else if (tab === 'media') X.mediaTab(m); else if (tab === 'dealers') X.dealersTab(m); else if (tab?.startsWith('c:')) content(m, tab.slice(2)); else if (tab === 'enquiries') enquiries(m); else if (tab === 'leadership') leadership(m); else if (tab === 'team') team(m); else if (tab === 'log') log(m);
 }
 
-/* ---------- design and animation ---------- */
-async function design(m) {
-  const { data } = await db.from('site_settings').select('*'); const S = Object.fromEntries((data || []).map(r => [r.key, r.value]));
-  const D = { animations: true, duration: .8, easing: 'smooth', accent: '#0a5c8f', headingFont: 'Poiret One', bodyFont: 'Poiret One', baseSize: 20, textColor: '#16212b', mutedColor: '#4a5865', heroAlign: 'left', stagger: .08, heroImage: '', ...(S.design || {}) };
-  let secs = S.sections || ['about', 'services', 'categories', 'products', 'process', 'projects', 'trust', 'reviews', 'news', 'contact'].map(id => ({ id, visible: true, anim: 'rise', align: '' })), stats = S.stats || [], contactInfo = S.contact || {};
-  m.innerHTML = `<h2>Design and animation</h2><p class="msg" id="msg"></p><div class="design"><div>
-  <label class="chk"><input type="checkbox" id="an" ${D.animations ? 'checked' : ''}> Animations on</label>
-  <label>Duration (seconds)<input id="du" type="number" min=".2" max="2" step=".1" value="${D.duration}"></label>
-  <label>Stagger between items (seconds)<input id="st" type="number" min="0" max=".4" step=".02" value="${D.stagger}"></label>
-  <label>Easing<select id="ea">${['smooth', 'spring', 'linear'].map(x => `<option ${D.easing === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
-  <label>Accent colour<input id="ac" type="color" value="${D.accent}"></label>
-  <label>Heading font<select id="hf">${FONTS.map(x => `<option ${D.headingFont === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
-  <label>Body font<select id="bf">${FONTS.map(x => `<option ${D.bodyFont === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
-  <label>Base text size (px, minimum 20)<input id="bs" type="number" min="20" max="28" value="${D.baseSize}"></label>
-  <label>Text colour<input id="tc" type="color" value="${D.textColor}"></label><label>Secondary text colour<input id="mc" type="color" value="${D.mutedColor}"></label>
-  <label>Hero text position<select id="ha"><option ${D.heroAlign === 'left' ? 'selected' : ''}>left</option><option ${D.heroAlign === 'center' ? 'selected' : ''}>center</option></select></label>
-  <label>Hero banner image (optional)<input id="hi" type="file" accept="image/*"></label>
-  <h3>Sections</h3><div id="sl"></div>
-  <h3>Contact details</h3><label>Phone<input id="cp" value="${esc(contactInfo.phone)}"></label><label>Email<input id="ce" value="${esc(contactInfo.email)}"></label><label>WhatsApp number (with country code)<input id="cw" value="${esc(contactInfo.whatsapp)}"></label><label>Address<input id="ca" value="${esc(contactInfo.address)}"></label><label>Working hours<input id="ch" value="${esc(contactInfo.hours)}"></label><h3>Key figures (JSON, optional)</h3><textarea id="stx" rows="5">${esc(JSON.stringify(stats, null, 1))}</textarea>
-  <div class="bar"><button class="b" id="pub">Publish changes</button><button class="b s" id="rp">Replay animations</button></div></div>
-  <div class="prev"><div class="bar"><button class="b s" data-w="100%">Desktop</button><button class="b s" data-w="820px">Tablet</button><button class="b s" data-w="390px">Mobile</button></div><iframe id="fr" src="./index.html" title="Preview"></iframe></div></div>`;
-  const fr = $('#fr'), send = (type, value) => fr.contentWindow?.postMessage({ type, value }, location.origin);
-  const cinfo = () => ({ phone: $('#cp').value.trim(), email: $('#ce').value.trim(), address: $('#ca').value.trim(), hours: $('#ch').value.trim(), whatsapp: $('#cw').value.trim() });
-  fr.onload = () => { send('design', D); send('sections', secs); send('contact', cinfo()); };
-  ['cp', 'ce', 'ca', 'ch', 'cw'].forEach(i => $('#' + i).oninput = () => send('contact', cinfo()));
-  const sync = () => { D.animations = $('#an').checked; D.duration = +$('#du').value; D.stagger = +$('#st').value; D.easing = $('#ea').value; D.accent = $('#ac').value; D.headingFont = $('#hf').value; D.bodyFont = $('#bf').value; D.baseSize = Math.max(20, +$('#bs').value || 20); D.textColor = $('#tc').value; D.mutedColor = $('#mc').value; D.heroAlign = $('#ha').value; send('design', D); };
-  ['an', 'du', 'st', 'ea', 'ac', 'hf', 'bf', 'bs', 'tc', 'mc', 'ha'].forEach(i => $('#' + i).oninput = sync);
-  $$('[data-w]').forEach(b => b.onclick = () => fr.style.width = b.dataset.w);
-  $('#rp').onclick = () => send('replay');
-  $('#hi').onchange = async e => { const url = await upload(e.target.files[0]); if (url) { D.heroImage = url; send('design', D); say('Hero image uploaded. Publish to save.'); } };
-  const list = () => { $('#sl').innerHTML = secs.map((s, i) => `<div class="bar" style="margin:4px 0"><label class="chk"><input type="checkbox" data-v="${i}" ${s.visible !== false ? 'checked' : ''}> ${esc(s.id)}</label><select data-a="${i}" aria-label="Animation for ${esc(s.id)}">${['rise', 'zoom', 'slide', 'fade'].map(x => `<option ${s.anim === x ? 'selected' : ''}>${x}</option>`).join('')}</select><select data-al="${i}" aria-label="Text position for ${esc(s.id)}">${['', 'center', 'right'].map(x => `<option value="${x}" ${(s.align || '') === x ? 'selected' : ''}>${x || 'left'}</option>`).join('')}</select><button class="b s" data-u="${i}" aria-label="Move up">↑</button><button class="b s" data-d="${i}" aria-label="Move down">↓</button></div>`).join('');
-    $$('[data-v]').forEach(e => e.onchange = () => { secs[+e.dataset.v].visible = e.checked; send('sections', secs); });
-    $$('[data-a]').forEach(e => e.onchange = () => { secs[+e.dataset.a].anim = e.value; send('sections', secs); });
-    $$('[data-al]').forEach(e => e.onchange = () => { secs[+e.dataset.al].align = e.value; send('sections', secs); });
-    $$('[data-u]').forEach(e => e.onclick = () => mv(+e.dataset.u, -1)); $$('[data-d]').forEach(e => e.onclick = () => mv(+e.dataset.d, 1)); };
-  const mv = (i, k) => { const j = i + k; if (j < 0 || j >= secs.length) return; [secs[i], secs[j]] = [secs[j], secs[i]]; list(); send('sections', secs); }; list();
-  $('#pub').onclick = async () => {
-    try { stats = JSON.parse($('#stx').value); } catch { say('Statistics JSON is not valid.', 1); return; }
-    const { error } = await db.from('site_settings').upsert([{ key: 'design', value: D }, { key: 'sections', value: secs }, { key: 'stats', value: stats }, { key: 'contact', value: cinfo() }].map(r => ({ ...r, updated_at: new Date().toISOString() })));
-    say(error ? error.message : 'Published. The live site now uses these settings.', !!error);
-  };
-}
-async function upload(file) {
-  if (!file) return null; if (file.size > 10e6) { say('File must be under 10 MB.', 1); return null; }
-  const path = `${Date.now()}-${file.name.replace(/[^\w.-]/g, '_')}`;
-  const { error } = await db.storage.from('media').upload(path, file, { contentType: file.type });
-  if (error) { say(error.message, 1); return null; } return db.storage.from('media').getPublicUrl(path).data.publicUrl;
-}
+const upload = f => X.upload(f);
 
 /* ---------- content modules ---------- */
 const lines = t => String(t || '').split('\n').map(x => x.trim()).filter(Boolean);
@@ -119,11 +78,9 @@ async function content(m, table) {
   <table><tr><th>Title</th><th>${table === 'products' ? 'SKU / Model' : 'Category'}</th><th>Visibility</th><th>Order</th><th></th></tr>${(data || []).map(r => `<tr><td>${esc(r.title?.en)}</td><td>${esc(table === 'products' ? [r.sku, r.model].filter(Boolean).join(' / ') : r.category || r.kind)}</td><td>${esc(r.visibility)}</td><td>${r.sort}</td><td><button class="b s" data-e="${esc(r.id)}">Edit</button> ${can.d ? `<button class="b s" data-x="${esc(r.id)}">Delete</button>` : ''}</td></tr>`).join('')}</table><div id="ed"></div>`;
   const edit = r => {
     r = r || { title: {}, summary: {}, body: {}, seo_title: {}, seo_description: {}, extra: {}, warranty: {}, features: [], specifications: {}, gallery: [], related: [], visibility: 'hidden', sort: 0 };
-    const x = r.extra || {}, P = table === 'products', A = table === 'awards', V = table === 'testimonials';
+    const x = r.extra || {}, P = table === 'products', A = table === 'awards', V = table === 'testimonials', N = table === 'news';
     $('#ed').innerHTML = `<div class="card"><h3 style="margin-top:0">${r.id ? 'Edit' : 'New'} item</h3><form id="f">
-    <div class="two"><label>Title (English)<input name="t_en" required value="${esc(r.title.en)}"></label><label>Title (Bangla)<input name="t_bn" value="${esc(r.title.bn)}"></label>
-    <label>Summary (English)<textarea name="s_en" rows="2">${esc(r.summary.en)}</textarea></label><label>Summary (Bangla)<textarea name="s_bn" rows="2">${esc(r.summary.bn)}</textarea></label>
-    <label>Details (English)<textarea name="b_en" rows="4">${esc(r.body.en)}</textarea></label><label>Details (Bangla)<textarea name="b_bn" rows="4">${esc(r.body.bn)}</textarea></label>
+    <div class="two">${X.LS}${X.ML('t', 'Title', r.title)}${X.ML('s', 'Summary', r.summary, 2)}${X.ML('b', 'Details', r.body, 8)}
     <label>Slug (web address part)<input name="slug" value="${esc(r.slug)}"></label>
     ${P ? `<label>Category<select name="cat"><option value="">None</option>${cats.map(c => `<option value="${esc(c.slug)}" ${r.category === c.slug ? 'selected' : ''}>${esc(c.title?.en)}</option>`).join('')}</select></label><label>SKU (unique)<input name="sku" value="${esc(r.sku)}"></label><label>Model<input name="model" value="${esc(r.model)}"></label><label>Product type (for filters)<input name="kind" value="${esc(r.kind)}"></label>
     <label class="chk"><input type="checkbox" name="featured" ${r.featured ? 'checked' : ''}> Featured on homepage</label><label>Related product slugs (comma separated)<input name="related" value="${esc((r.related || []).join(', '))}"></label>
@@ -136,19 +93,22 @@ async function content(m, table) {
     ${V ? `<label>Rating (1 to 5)<input name="rating" type="number" min="1" max="5" value="${esc(x.rating)}"></label>` : ''}
     <label>Visibility${V ? ' (public = approved)' : ''}<select name="vis">${['public', 'hidden', 'private'].map(v => `<option ${r.visibility === v ? 'selected' : ''}>${v}</option>`).join('')}</select></label><label>Order<input name="sort" type="number" value="${r.sort}"></label>
     <label>SEO title<input name="seo_t" value="${esc(r.seo_title?.en)}"></label><label>SEO description<input name="seo_d" value="${esc(r.seo_description?.en)}"></label>
-    <label>Main image<input name="img" type="file" accept="image/*"></label><label>Current image URL<input name="url" value="${esc(r.image_url)}"></label></div>
-    ${P || A || V ? '' : `<label>Extra data (JSON)<textarea name="extra" rows="3">${esc(JSON.stringify(r.extra || {}))}</textarea></label>`}
+    <label>Main image<input name="img" type="file" accept="image/*"></label><label>Current image URL<input name="url" value="${esc(r.image_url)}"></label><label class="chk"><input type="checkbox" name="rmimg"> Remove main image</label>
+    ${N ? `<label>Author<input name="author" value="${esc(x.author)}"></label><label>Blog category<input name="bcat" value="${esc(x.category)}"></label><label>Publish date and time (empty = now)<input name="pub" type="datetime-local" value="${r.publish_at ? new Date(new Date(r.publish_at).getTime() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 16) : ''}"></label>` : ''}</div>
+    ${P || A || V || N ? '' : `<label>Extra data (JSON)<textarea name="extra" rows="3">${esc(JSON.stringify(r.extra || {}))}</textarea></label>`}
     <div class="bar"><button class="b">Save</button><button type="button" class="b s" id="cx">Cancel</button></div></form></div>`;
-    $('#cx').onclick = () => $('#ed').innerHTML = '';
+    $('#cx').onclick = () => $('#ed').innerHTML = ''; X.wireLS($('#ed'));
     $('#f').onsubmit = async ev => { ev.preventDefault(); const f = new FormData(ev.target), btn = $('button.b', ev.target); btn.disabled = true;
       let url = f.get('url') || null; const file = f.get('img'); if (file && file.size) { url = await upload(file); if (!url) { btn.disabled = false; return; } }
-      const row = { slug: f.get('slug') || null, title: { en: f.get('t_en'), bn: f.get('t_bn') }, summary: { en: f.get('s_en'), bn: f.get('s_bn') }, body: { en: f.get('b_en'), bn: f.get('b_bn') }, seo_title: { en: f.get('seo_t') }, seo_description: { en: f.get('seo_d') }, image_url: url, visibility: f.get('vis'), sort: +f.get('sort') || 0, updated_at: new Date().toISOString() };
+      if (f.get('rmimg')) { await X.removeByUrl(r.image_url); url = null; } else if (url !== r.image_url && r.image_url) await X.removeByUrl(r.image_url);
+      const row = { slug: f.get('slug') || null, title: X.mlv(f, 't'), summary: X.mlv(f, 's'), body: X.mlv(f, 'b'), seo_title: { en: f.get('seo_t') }, seo_description: { en: f.get('seo_d') }, image_url: url, visibility: f.get('vis'), sort: +f.get('sort') || 0, updated_at: new Date().toISOString() };
       if (P) {
         let bro = f.get('bro_url') || null; const bf = f.get('bro'); if (bf && bf.size) { bro = await upload(bf); if (!bro) { btn.disabled = false; return; } }
-        const gal = lines(f.get('gal_urls')); for (const g of f.getAll('gal')) if (g && g.size) { const u = await upload(g); if (u) gal.push(u); }
+        const gal = lines(f.get('gal_urls')); for (const old of (r.gallery || [])) if (!gal.includes(old)) await X.removeByUrl(old); for (const g of f.getAll('gal')) if (g && g.size) { const u = await upload(g); if (u) gal.push(u); }
         Object.assign(row, { category: f.get('cat') || null, sku: f.get('sku') || null, model: f.get('model') || null, kind: f.get('kind') || null, featured: !!f.get('featured'), related: String(f.get('related') || '').split(',').map(x => x.trim()).filter(Boolean), features: lines(f.get('features')), specifications: kv(f.get('specs')), warranty: { en: f.get('w_en'), bn: f.get('w_bn') }, brochure_url: bro, gallery: gal });
       } else if (A) Object.assign(row, { kind: f.get('cat') || null, extra: { issuer: f.get('issuer'), issued: f.get('issued'), expires: f.get('expires'), verify: f.get('verify') } });
       else if (V) Object.assign(row, { category: f.get('cat') || null, extra: { rating: +f.get('rating') || null } });
+      else if (N) Object.assign(row, { publish_at: f.get('pub') ? new Date(f.get('pub')).toISOString() : null, extra: { author: f.get('author'), category: f.get('bcat') } });
       else { let extra; try { extra = JSON.parse(f.get('extra') || '{}'); } catch { say('Extra data is not valid JSON.', 1); btn.disabled = false; return; } Object.assign(row, { category: f.get('cat') || null, extra }); }
       const { error } = r.id ? await db.from(table).update(row).eq('id', r.id) : await db.from(table).insert(row); if (error) { say(error.message, 1); btn.disabled = false; } else content(m, table); };
   };

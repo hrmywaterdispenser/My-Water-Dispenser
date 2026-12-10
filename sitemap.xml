@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<url><loc>https://YOUR-DOMAIN/</loc></url>
+<url><loc>https://YOUR-DOMAIN/products</loc></url>
+<url><loc>https://YOUR-DOMAIN/blog</loc></url>
+<url><loc>https://YOUR-DOMAIN/leadership</loc></url>
+<url><loc>https://YOUR-DOMAIN/business?t=quote</loc></url>
+<url><loc>https://YOUR-DOMAIN/business?t=dealer</loc></url>
+<url><loc>https://YOUR-DOMAIN/business?t=distributor</loc></url>
+<url><loc>https://YOUR-DOMAIN/business?t=export</loc></url>
+<url><loc>https://YOUR-DOMAIN/business?t=consultation</loc></url>
+</urlset>

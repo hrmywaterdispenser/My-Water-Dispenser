@@ -18,3 +18,4 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px 8px;b
 @media(max-width:900px){.layout,.design{grid-template-columns:1fr}aside{position:static;height:auto}.two{grid-template-columns:1fr}}
 
 h2{letter-spacing:-.02em}aside{background:#0b1f2e;border-right:0}aside b{color:#fff;font-size:15px}aside button{color:#aebdc8}aside button:hover{background:#16344a;color:#fff}aside button[aria-current=true]{background:#16344a;color:#fff;box-shadow:none}aside hr{border-top-color:#1d3547!important}.b{background:var(--accent)}.b.s{background:#fff;color:var(--ink)}.b:hover{filter:brightness(.92)}main{max-width:1500px}
+[hidden]{display:none!important}.lsw{max-width:260px}

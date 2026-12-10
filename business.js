@@ -1,4 +1,4 @@
-import { db, $, $$, esc, T, addI18N, boot, basket, submitEnquiry } from './common.js';
+import { db, $, $$, esc, T, boot, basket, submitEnquiry, arm } from './common.js';
 const TYPES = { quote: ['Request a Quote', 'quote', 'Tell us which product you need and we will prepare a quotation.'], bulk: ['Bulk Order', 'bulk', 'Large-volume purchases for organisations.'], custom: ['Custom Project', 'custom', 'Special water treatment or installation requirements.'], dealer: ['Become a Dealer', 'dealer', 'Apply to become a local dealer.'], distributor: ['Become a Distributor', 'distributor', 'Apply for regional distribution.'], export: ['Export Enquiry', 'export', 'Enquiries from international buyers.'], consultation: ['Book a Consultation', 'consultation', 'Request a meeting. We will confirm availability before the booking is final.'], aftersales: ['After-Sales Support', 'aftersales', 'Support for an existing customer.'], catalogue: ['Request a Catalogue', 'catalogue', 'Ask for our product catalogue.'], track: ['Track an enquiry', null, 'Enter the reference number you received and the email or phone you used.'] };
 const ETYPES = { quote: 'Individual purchase', bulk: 'Corporate/bulk purchase', dealer: 'Dealer partnership', distributor: 'Distributor partnership', export: 'Export enquiry', custom: 'Custom project' };
 const ALLET = ['Individual purchase', 'Corporate/bulk purchase', 'Dealer partnership', 'Distributor partnership', 'Export enquiry', 'Custom project', 'Other'];
@@ -9,11 +9,11 @@ $('#seg').innerHTML = Object.entries(TYPES).map(([k, v]) => `<a class="chip" sty
 const opt = (a, sel) => a.map(x => `<option ${x === sel ? 'selected' : ''}>${esc(x)}</option>`).join('');
 function items() { const b = basket.get(); $('#bi').innerHTML = b.length ? b.map(i => `<div><span>${esc(i.name)} ${i.model ? '· ' + esc(i.model) : ''}</span><button type="button" class="btn ghost sm" data-rm="${esc(i.slug)}">Remove</button></div>`).join('') : ''; }
 if (t === 'track') {
-  $('#panel').innerHTML = `<form id="tf" class="card lead-form"><div class="form2"><label><span>Reference number</span><input name="ref" required placeholder="MW-0000-00000"></label><label><span>Email or phone used</span><input name="c" required></label></div><button class="btn">Check status</button><p class="note" role="status" id="tn"></p></form>`;
+  $('#panel').innerHTML = `<form id="tf" class="formcard"><div class="form2"><label><span>Reference number</span><input name="ref" required placeholder="MW-0000-00000"></label><label><span>Email or phone used</span><input name="c" required></label></div><button class="btn">Check status</button><p class="note" role="status" id="tn"></p></form>`;
   $('#tf').onsubmit = async e => { e.preventDefault(); const f = new FormData(e.target), { data, error } = await db.rpc('track_enquiry', { p_ref: f.get('ref'), p_contact: f.get('c') }); const r = (data || [])[0];
     $('#tn').textContent = error ? 'Something went wrong. Please try again.' : r ? `Status: ${STATUS[r.status] || r.status}. Last update: ${new Date(r.updated_at).toLocaleDateString('en-GB')}.` : 'No enquiry found. Please check the reference and contact details.'; };
 } else {
-  $('#panel').innerHTML = `<form id="f" class="card lead-form" novalidate><div id="bi" class="bitems"></div><div class="form2">
+  $('#panel').innerHTML = `<form id="f" class="formcard" novalidate><div id="bi" class="bitems"></div><div class="form2">
   <label><span>Full name *</span><input name="name" required maxlength="120" autocomplete="name"></label><label><span>Company name</span><input name="company" maxlength="160" autocomplete="organization"></label>
   <label><span>Email *</span><input name="email" type="email" required maxlength="160" autocomplete="email"></label><label><span>Phone number *</span><input name="phone" required maxlength="40" autocomplete="tel"></label>
   <label><span>Country *</span><input name="country" required maxlength="80" autocomplete="country-name" value="Bangladesh"></label><label><span>City *</span><input name="city" required maxlength="80" autocomplete="address-level2"></label>
@@ -31,7 +31,7 @@ if (t === 'track') {
     const { ref, error } = await submitEnquiry({ kind: cfg[1], name: v.name.trim(), company: v.company, email: v.email.trim(), phone: v.phone.trim(), country: v.country, city: v.city, product: v.product, model: v.model, quantity: v.quantity, enquiry_type: v.enquiry_type, contact_method: v.contact_method, message: msg, preferred_time: v.when ? new Date(v.when).toISOString() : null, consent: true, source: document.referrer ? 'referral' : 'direct', items: basket.get() });
     if (error) { n.textContent = /Too many/.test(error.message) ? error.message : 'Something went wrong. Please try again.'; b.disabled = false; return; }
     basket.set([]); f.hidden = true; const d = $('#done'); d.hidden = false;
-    d.innerHTML = `<div class="card lead-form"><h2>Request received</h2><p>Your reference number is</p><div class="ref">${esc(ref)}</div><p>Please keep it. You can check progress any time on the <a href="/business?t=track"><u>tracking page</u></a>. ${t === 'consultation' ? 'This is a request only. We will contact you to confirm availability.' : 'Our team will review your request and contact you.'}</p></div>`;
+    d.innerHTML = `<div class="formcard"><h2>Request received</h2><p>Your reference number is</p><div class="ref">${esc(ref)}</div><p>Please keep it. You can check progress any time on the <a href="/business?t=track"><u>tracking page</u></a>. ${t === 'consultation' ? 'This is a request only. We will contact you to confirm availability.' : 'Our team will review your request and contact you.'}</p></div>`;
   };
 }
-boot('business');
+boot('business').then(arm);
